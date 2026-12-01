@@ -236,3 +236,70 @@ function DataFrames.transform!(
     
     return ef
 end
+
+
+
+#==========================================================================
+    VCAT AND HCAT
+==========================================================================#
+
+"""
+    vcat(ef1::EconFrame, ef2::EconFrame, efs::EconFrame...; kwargs...)
+
+Vertically concatenate EconFrames (stack rows), returning a single EconFrame.
+
+Behaves like `DataFrames.vcat` on the underlying data, using the first frame's
+structural fields (source, subject, frequency, etc.) for the result. Column
+metadata (monetary variables, good types, etc.) is preserved from all frames;
+the first frame takes precedence on conflicts.
+
+Pass `cols=:intersect`, `cols=:union`, etc. to control column matching, exactly
+as you would with `DataFrames.vcat`.
+
+# Examples
+```julia
+ef_all = vcat(ef_2000, ef_2001, ef_2002)
+ef_all = vcat(ef_a, ef_b; cols=:intersect)
+```
+"""
+function Base.vcat(ef1::EconFrame, ef2::EconFrame, efs::EconFrame...; kwargs...)
+    all_efs = [ef1, ef2, efs...]
+    all_saved_meta = [df_save_metadata(ef) for ef in all_efs]
+    merged_data = vcat([ef.data for ef in all_efs]...; kwargs...)
+    result = reconstruct(ef1; data=merged_data)
+    # Apply later frames first so the first frame's metadata wins on conflicts.
+    for saved_meta in Iterators.reverse(all_saved_meta)
+        df_restore_metadata!(result, saved_meta)
+    end
+    return result
+end
+
+"""
+    hcat(ef1::EconFrame, ef2::EconFrame, efs::EconFrame...; makeunique=false, copycols=true)
+
+Horizontally concatenate EconFrames (combine columns), returning a single EconFrame.
+
+Behaves like `DataFrames.hcat` on the underlying data, using the first frame's
+structural fields (source, subject, frequency, etc.) for the result. Column
+metadata (monetary variables, good types, etc.) is preserved from all frames;
+the first frame takes precedence on conflicts.
+
+Pass `makeunique=true` to automatically rename duplicate column names.
+
+# Examples
+```julia
+ef_combined = hcat(ef_income, ef_wealth; makeunique=true)
+```
+"""
+function Base.hcat(ef1::EconFrame, ef2::EconFrame, efs::EconFrame...;
+                   makeunique::Bool=false, copycols::Bool=true)
+    all_efs = [ef1, ef2, efs...]
+    all_saved_meta = [df_save_metadata(ef) for ef in all_efs]
+    merged_data = hcat([ef.data for ef in all_efs]...; makeunique, copycols)
+    result = reconstruct(ef1; data=merged_data)
+    # Apply later frames first so the first frame's metadata wins on conflicts.
+    for saved_meta in Iterators.reverse(all_saved_meta)
+        df_restore_metadata!(result, saved_meta)
+    end
+    return result
+end
