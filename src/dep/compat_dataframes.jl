@@ -240,6 +240,57 @@ end
 
 
 #==========================================================================
+    UNIQUE METHODS
+==========================================================================#
+
+"""
+    unique(ef::EconFrame, args...; kwargs...)
+
+Return a copy of `ef` with duplicate rows removed.
+
+Wraps `DataFrames.unique` on the underlying DataFrame. Pass column names or
+selectors as `args` to determine uniqueness by specific columns only; omit
+them to deduplicate across all columns. Column metadata is preserved.
+
+# Examples
+```julia
+# Remove rows that are duplicates across all columns
+ef_deduped = unique(ef)
+
+# Keep only the last duplicate instead of the first
+ef_deduped = unique(ef; keep=:last)
+
+# Deduplicate by specific columns
+ef_deduped = unique(ef, [:year, :id])
+```
+"""
+DataFrames.unique(ef::EconFrame, args...; kwargs...) = reconstruct(ef; data=DataFrames.unique(ef.data, args...; kwargs...))
+
+"""
+    unique!(ef::EconFrame, args...)
+
+Remove duplicate rows from `ef` in-place.
+
+Wraps `DataFrames.unique!` on the underlying DataFrame. Pass column names or
+selectors as `args` to determine uniqueness by specific columns only; omit
+them to deduplicate across all columns. Column metadata is preserved.
+
+# Examples
+```julia
+# Remove rows that are duplicates across all columns
+unique!(ef)
+
+# Deduplicate by specific columns
+unique!(ef, [:year, :id])
+```
+"""
+DataFrames.unique!(ef::EconFrame, args...) = df_function_keeping_metadata!(ef, DataFrames.unique!, args...)
+# Resolve ambiguity with Base.unique!(f, A::AbstractVector): EconFrame is more specific than Any.
+DataFrames.unique!(ef::EconFrame, cols::AbstractVector) = df_function_keeping_metadata!(ef, DataFrames.unique!, cols)
+
+
+
+#==========================================================================
     VCAT AND HCAT
 ==========================================================================#
 
