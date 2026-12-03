@@ -143,6 +143,7 @@ Convert nominal monetary variables in an EconFrame to real values.
 - `cpi` or `cpis`: Single CPI or vector of CPIs for different good types
 - `new_base_date`: Base date for real values (e.g., 2007)
 - `do_warn`: Whether to display warnings when the type of good does not match with the available CPIs
+- `dates`: Nominal base dates for each row
 
 # Behavior with multiple CPIs
 When providing multiple CPIs:
@@ -164,10 +165,12 @@ to_real!(psid, cpi_general, 2007)
 to_real!(psid, [cpi_consumption, cpi_housing], 2007)
 ```
 """
-to_real!(ef::EconFrame, cpi::CPI, new_base_date; do_warn::Bool=true)::Nothing = to_real!(ef, [cpi], new_base_date; do_warn)
+to_real!(ef::EconFrame, cpi::CPI, new_base_date; kwargs...)::Nothing = to_real!(ef, [cpi], new_base_date; kwargs...)
 
-function to_real!(ef::EconFrame, cpis::AbstractVector{<:CPI}, new_base_date; do_warn::Bool=true)::Nothing    
-    dates = get_dates(ef)
+function to_real!(
+    ef::EconFrame, cpis::AbstractVector{<:CPI}, new_base_date;
+    do_warn::Bool=true, dates = get_dates(ef)
+)::Nothing    
     
     # Get the list of monetary variables in the EconFrame
     mon_vars = ef |> list_monetary_variables
