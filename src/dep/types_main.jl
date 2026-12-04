@@ -314,6 +314,14 @@ DataFrames.outerjoin(ef_L::EconFrame, df_R::DataFrame, args...; kwargs...) = df_
 DataFrames.outerjoin(ef_L::EconFrame, ef_R::EconFrame, args...; kwargs...) = df_join_keeping_metadata(ef_L, ef_R, DataFrames.outerjoin, args...; kwargs...)
 DataFrames.dropmissing(ef::EconFrame, args...; kwargs...) = reconstruct(ef; data=DataFrames.dropmissing(ef.data, args...; kwargs...))
 DataFrames.dropmissing!(ef::EconFrame, args...) = df_function_keeping_metadata!(ef, DataFrames.dropmissing!, args...)
+DataFrames.eachrow(ef::EconFrame) = DataFrames.eachrow(ef.data)
+DataFrames.eachcol(ef::EconFrame) = DataFrames.eachcol(ef.data)
+function Base.push!(ef::EconFrame, row; kwargs...)
+    saved_meta = df_save_metadata(ef)
+    push!(ef.data, row; kwargs...)
+    df_restore_metadata!(ef, saved_meta)
+    return ef
+end
 
 # Auxiliary
 # - Single-frame helpers

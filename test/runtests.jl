@@ -13,6 +13,7 @@ include(joinpath("dep", "test_filter.jl"))
 include(joinpath("dep", "test_monetary_metadata.jl"))
 include(joinpath("dep", "test_quantiles.jl"))
 include(joinpath("dep", "test_imputation.jl"))
+include(joinpath("dep", "test_eachrow_eachcol_push.jl"))
 include(joinpath("dep", "test_vcat_hcat.jl"))
 
 # Auxiliary good type
@@ -46,6 +47,10 @@ end
 @testset "Imputation Tests" begin
     test_combine_multiple_imputation_two_stage()
     test_combine_single_imputation_passthrough()
+end
+
+@testset "eachrow / eachcol / push!" begin
+    test_eachrow_eachcol_push()
 end
 
 @testset "vcat/hcat Tests" begin
