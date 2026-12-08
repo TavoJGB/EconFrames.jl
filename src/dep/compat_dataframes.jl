@@ -164,7 +164,7 @@ function DataFrames.combine(
     
     # Return EconRepeatedCrossSection (panel structure is lost after combine)
     return EconRepeatedCrossSection(
-        df_combined, ef.source, ef.subject, ef.frequency, date_var;
+        df_combined, ef.datasource, ef.subject, ef.frequency, date_var;
         weight_var, imputation_var=imputation_var_out
     )
 end

@@ -9,7 +9,7 @@ mutable struct EconRepeatedCrossSection{Ds, Dl, Df<:DataFrequency} <: EconFrame
     # Data
     data::DataFrame
     # Data characteristics
-    source::Ds
+    datasource::Ds
     subject::Dl
     frequency::Df
     # Key columns
@@ -34,7 +34,7 @@ mutable struct EconPanel{Ds, Dl, Df<:DataFrequency} <: EconFrame
     # Data
     data::DataFrame
     # Data characteristics
-    source::Ds
+    datasource::Ds
     subject::Dl
     frequency::Df
     # Key columns
@@ -60,7 +60,7 @@ mutable struct EconCrossSection{Ds, Dl} <: EconFrame
     # Data
     data::DataFrame
     # Data characteristics
-    source::Ds
+    datasource::Ds
     subject::Dl
     date::Any
     # Key columns
@@ -194,19 +194,19 @@ ef2 = reconstruct(ef; data=new_df)
 function reconstruct(
     ef::EconRepeatedCrossSection; 
     data=ef.data, 
-    source=ef.source, 
+    datasource=ef.datasource, 
     subject=ef.subject, 
     frequency=ef.frequency,
     date_var=ef.date_var,
     weight_var=ef.weight_var,
     imputation_var=ef.imputation_var
 )
-    return EconRepeatedCrossSection(data, source, subject, frequency, date_var; weight_var, imputation_var)
+    return EconRepeatedCrossSection(data, datasource, subject, frequency, date_var; weight_var, imputation_var)
 end
 function reconstruct(
     ef::EconPanel; 
     data=ef.data, 
-    source=ef.source, 
+    datasource=ef.datasource, 
     subject=ef.subject, 
     frequency=ef.frequency, 
     date_var=ef.date_var,
@@ -214,18 +214,18 @@ function reconstruct(
     weight_var=ef.weight_var,
     imputation_var=ef.imputation_var
 )
-    return EconPanel(data, source, subject, frequency, date_var, id_var; weight_var, imputation_var)
+    return EconPanel(data, datasource, subject, frequency, date_var, id_var; weight_var, imputation_var)
 end
 function reconstruct(
     ef::EconCrossSection;
     data=ef.data,
-    source=ef.source,
+    datasource=ef.datasource,
     subject=ef.subject,
     date=ef.date,
     weight_var=ef.weight_var,
     imputation_var=ef.imputation_var
 )
-    return EconCrossSection(data, source, subject, date; weight_var, imputation_var)
+    return EconCrossSection(data, datasource, subject, date; weight_var, imputation_var)
 end
 
 # Base methods
@@ -415,7 +415,7 @@ function Base.show(io::IO, ef::EconRepeatedCrossSection{Ds,Dl,Df}) where {Ds,Dl,
     
     # Print type with abbreviated date range
     print(io, "EconRepeatedCrossSection{$source_tp, $subject_tp, $frequency_tp}(")
-    print(io, "$(ef.source), $(ef.subject), $(ef.frequency), ")
+    print(io, "$(ef.datasource), $(ef.subject), $(ef.frequency), ")
     print(io, "dates: $date_range, ")
     print(io, "$(nrow(ef)) observations, ")
     print(io, "$(ncol(ef.data))×$(nrow(ef.data)) DataFrame\n")
@@ -445,7 +445,7 @@ function Base.show(io::IO, ef::EconPanel{Ds,Dl,Df}) where {Ds,Dl,Df}
     
     # Print type with panel info
     print(io, "EconPanel{$source_tp, $subject_tp, $frequency_tp}(")
-    print(io, "$(ef.source), $(ef.subject), $(ef.frequency), ")
+    print(io, "$(ef.datasource), $(ef.subject), $(ef.frequency), ")
     print(io, "dates: $date_range, ")
     print(io, "$n_individuals individuals, $n_periods periods, ")
     print(io, "$(nrow(ef)) observations, ")
