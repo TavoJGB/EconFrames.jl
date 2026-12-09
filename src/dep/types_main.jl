@@ -258,6 +258,8 @@ function Base.setproperty!(ef::EconFrame, s::Symbol, val)
         return setproperty!(ef.data, s, val)
     end
 end
+Base.sort(ef::EconFrame, args...; kwargs...) = df_function_keeping_metadata(ef, Base.sort, args...; kwargs...)
+Base.sort!(ef::EconFrame, args...; kwargs...) = df_function_keeping_metadata!(ef, Base.sort!, args...; kwargs...)
 
 # CSV methods
 CSV.write(io::IO, ef::EconFrame; kwargs...) = CSV.write(io, ef.data; kwargs...)
@@ -278,7 +280,6 @@ end
 _get_frequency(ef::EconRepeatedCrossSection) = getfield(ef, :frequency)
 _get_frequency(ef::EconPanel) = getfield(ef, :frequency)
 _get_frequency(::EconCrossSection) = NAFrequency()
-Base.sort!(ef::EconFrame, args...; kwargs...) = df_function_keeping_metadata!(ef, Base.sort!, args...; kwargs...)
 
 # DataFrame methods
 DataFrames.names(ef::EconFrame) = names(ef.data)
