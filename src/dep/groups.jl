@@ -4,16 +4,16 @@
 
 """
     assign_groups!(
-        ef::EconFrame, col::Symbol, thresholds::AbstractVector{<:Real};
+        data::Union{DataFrame,EconFrame}, col::Symbol, thresholds::AbstractVector{<:Real};
         bin_col::Symbol=Symbol(string(col)*"_bin"),
         group_col::Symbol=Symbol(string(col)*"_group"),
         closed::Symbol=:left
     )
 
-Add bin index and group label columns to an EconFrame based on threshold values.
+Add bin index and group label columns to a DataFrame or EconFrame based on threshold values.
 
 # Arguments
-- `ef`: EconFrame to modify
+- `data`: DataFrame or EconFrame to modify
 - `col`: Column name containing numeric values to bin
 - `thresholds`: Vector of threshold values (can be created with `range` or vector literal)
 - `bin_col`: Name for the numeric bin column (default: `<col>_bin`)
@@ -42,29 +42,30 @@ assign_groups!(psid, :age, 20:5:70; bin_col=:age_bin, group_col=:age_gr)
 ```
 """
 function assign_groups!(
-    ef::EconFrame, col::Symbol, thresholds::AbstractVector{<:Real};
+    df::DataFrame, col::Symbol, thresholds::AbstractVector{<:Real};
     bin_col::Symbol=Symbol(string(col)*"_bin"),
     group_col::Symbol=Symbol(string(col)*"_group"),
     closed::Symbol=:left
 )
     # Validate column exists
-    col in propertynames(ef.data) || throw(ArgumentError("Column $col not found in EconFrame"))
+    col in propertynames(df) || throw(ArgumentError("Column $col not found in DataFrame"))
     
     # Create bin labels
     bin_labels = create_bin_labels(thresholds; closed)
     
     # Assign bins: closed=:left → [a,b), use searchsortedlast+1; closed=:right → (a,b], use searchsortedfirst
-    ef.data[!, bin_col] = if closed == :left
-        [searchsortedlast(thresholds, val) + 1 for val in ef.data[!, col]]
+    df[!, bin_col] = if closed == :left
+        [searchsortedlast(thresholds, val) + 1 for val in df[!, col]]
     else
-        [searchsortedfirst(thresholds, val) for val in ef.data[!, col]]
+        [searchsortedfirst(thresholds, val) for val in df[!, col]]
     end
     
     # Assign group labels
-    ef.data[!, group_col] = [bin_labels[bin] for bin in ef.data[!, bin_col]]
+    df[!, group_col] = [bin_labels[bin] for bin in df[!, bin_col]]
     
     return nothing
 end
+assign_groups!(ef::EconFrame, args...; kwargs...) = df_function_keeping_metadata!(ef, assign_groups!, args...; kwargs...)
 
 
 

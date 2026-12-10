@@ -42,6 +42,8 @@ end
 
 @testset "Quantile Tests" begin
     test_assign_quantiles_range_labels()
+    test_assign_groups_dataframe()
+    test_assign_groups_econframe_keeps_metadata()
 end
 
 @testset "Imputation Tests" begin
